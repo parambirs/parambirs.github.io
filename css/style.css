@@ -1,0 +1,128 @@
+html {
+    background-color: rgb(34, 38, 42);
+    margin: 0;
+    padding: 10px;
+}
+
+body {
+    background-color: rgb(48, 56, 65);
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+
+    /* font  */
+    color: rgb(216, 222, 233);
+    font-family: "IBM Plex Serif", "Georgia", serif;
+}
+
+footer {
+    margin-top: 20px;
+    text-align: center;
+    color: rgb(174, 181, 191);
+    font-size: 13px;
+}
+
+a {
+    color: rgb(112, 163, 234);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+    /*color: rgb(100, 151, 202);*/
+}
+
+h1 {
+    border-bottom: 3px solid rgb(236, 95, 102);
+    padding-bottom: 10px;
+    margin: 0;
+}
+
+h2 {
+    border-bottom: 2px solid rgb(249, 123, 88);
+    padding-bottom: 10px;
+    margin-bottom: 5px;
+}
+
+pre code {
+    font-family: "IBM Plex Mono", monospace;
+    overflow-x: auto;
+}
+
+code {
+    font-family: "IBM Plex Mono", monospace;
+    padding: 2px 4px;
+    background-color: rgb(89, 96, 106);
+    border-radius: 5px;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+figcaption {
+    font-style: italic;
+    color: rgb(174, 181, 191);
+    font-size: 13px;
+    text-align: center;
+}
+
+.profilepic {
+    float: left;
+    margin-right: 20px;
+}
+
+.profilepic img {
+    border-radius: 50%;
+}
+
+.left-links {
+    flex: 1;
+}
+
+.right-links {
+    display: flex;
+}
+
+.site-title {
+    /*font-size: 18px;*/
+    /*font-weight: 500;*/
+}
+
+.post-entry {
+    margin-top: 5px;
+}
+
+.post-entry-date {
+    /*color: rgb(174, 181, 191);*/
+    margin-right: 20px;
+}
+
+.post-summary {
+    display: block;
+    font-style: italic;
+    color: rgb(174, 181, 191);
+    margin-left: 15px;
+}
+
+.post-entry a code,
+.post-summary code {
+    font-family: "IBM Plex Mono", monospace;
+    padding: unset;
+    background-color: unset;
+    border-radius: unset;
+}
+
+.post-date {
+    color: rgb(174, 181, 191);
+}
+
+.resume-item-title {
+    border-bottom: 1px dashed rgb(202, 107, 83);
+    padding-bottom: 5px;
+    margin-bottom: 0;
+}
