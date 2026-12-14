@@ -67,21 +67,21 @@
     </p>
 
     <p><pre><code class="language-scala">
-    object App {
-      def main(args: Array[String]): Unit = {
-        println("Hello, from scala command-line app")
-      }
+  object App {
+    def main(args: Array[String]): Unit = {
+      println("Hello, from scala command-line app")
     }
+  }
     </code></pre></p>
 
     <p>Let's test that our basic app works from the command line by running it via sbt:</p>
     
     <p><pre><code class="language-plaintext">
-    ~/t/simple-scala-cli> sbt run
-    ......
-    [info] running App 
-    Hello, from scala command-line app
-    [success] Total time: 4 s
+  ~/t/simple-scala-cli> sbt run
+  ......
+  [info] running App 
+  Hello, from scala command-line app
+  [success] Total time: 4 s
     </code></pre></p>
 
     <h2>Add <code>sbt-native-packager</code> plugin</h2>
@@ -93,19 +93,19 @@
     <p>Add or edit the <code>project/plugins.sbt</code> file to add the following:</p>
 
     <p><pre><code class="language-scala">
-      addSbtPlugin("com.typesafe.sbt" % "sbt-native-packager" % "1.7.0") 
+  addSbtPlugin("com.typesafe.sbt" % "sbt-native-packager" % "1.7.0") 
     </code></pre></p>  
 
     <p>We need to enable the <code>JlinkPlugin</code> in <code>build.sbt</code>:</p>
 
     <p><pre><code class="language-scala">
-      enablePlugins(JlinkPlugin)
+  enablePlugins(JlinkPlugin)
     </code></pre></p>  
 
     <p>Now, we can create a custom distribution via the following command:</p>
 
     <p><pre><code class="language-plaintext">
-      ~/t/simple-scala-cli> sbt stage
+  ~/t/simple-scala-cli> sbt stage
     </code></pre></p>  
 
     <p>Our CLI app with a custom JRE is available in <code>target/universal/stage</code> directory:</p>
@@ -123,24 +123,24 @@
     <p>Let's run our app from the <code>stage</code> directory:</p>
 
     <p><pre><code class="language-plaintext">
-      ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli 
-      Hello, from scala command-line app
+  ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli 
+  Hello, from scala command-line app
     </code></pre></p>  
 
     <p>Great! It works. But how can we be sure that it's not using the system wide Java installation on my machine? We can rename the <code>stage/jre</code> directory to something else and try again:</p>
 
     <p><pre><code class="language-plaintext">
-      ~/t/simple-scala-cli> mv ./target/universal/stage/jre ./target/universal/stage/xyz
+  ~/t/simple-scala-cli> mv ./target/universal/stage/jre ./target/universal/stage/xyz
 
-      ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli
-      No java installations was detected.
-      Please go to http://www.java.com/getjava/ and download
+  ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli
+  No java installations was detected.
+  Please go to http://www.java.com/getjava/ and download
 
 
-      ~/t/simple-scala-cli> mv ./target/universal/stage/xyz ./target/universal/stage/jre
+  ~/t/simple-scala-cli> mv ./target/universal/stage/xyz ./target/universal/stage/jre
 
-      ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli
-      Hello, from scala command-line app
+  ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli
+  Hello, from scala command-line app
     </code></pre></p>
 
     <p>Cool! It is indeed using the custom JRE image. On my machine the size of the stage directory is 46.9 MB. After zipping it up, the size gets reduced to 19.3 MB.</p>
@@ -152,16 +152,16 @@
     <p>The Jlink plugin performs two important steps in the build process. Here're the two relevant lines from the <code>sbt stage</code> command output:</p>
 
     <p><pre><code class="language-plaintext">
-      [info] Running: jdeps --multi-release 13 -R /Users/parambirs/tmp/simple-scala-cli/
-      target/scala-2.13/classes /Users/parambirs/Library/Caches/Coursier/v1/https/
-      repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.1/scala-library-2.13.1.jar
+  [info] Running: jdeps --multi-release 13 -R /Users/parambirs/tmp/simple-scala-cli/
+  target/scala-2.13/classes /Users/parambirs/Library/Caches/Coursier/v1/https/
+  repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.1/scala-library-2.13.1.jar
     </code></pre></p>
 
     <p>It first runs <code>jdeps</code> to determine which java modules are being used by our codebase.</p>
 
     <p><pre><code class="language-plaintext">
-      [info] Running: jlink --output /Users/parambirs/tmp/simple-scala-cli/target/jlink/output 
-      --add-modules java.base
+  [info] Running: jlink --output /Users/parambirs/tmp/simple-scala-cli/target/jlink/output 
+  --add-modules java.base
     </code></pre></p>
 
     <p>It then runs <code>jlink</code> to build a custom JRE that includes all the Java modules our app will need. In this simple application, we are only using the <code>java.base</code> module.</p>
@@ -171,47 +171,47 @@
     <p>Let's make our app do something more than just printing hello. We'll make the app fetch and print the google.ca home page HTML to the console. I'm not using any 3rd party HTTP client as <a href="https://www.baeldung.com/java-9-http-client">Java now comes with a built-in easy-to-use one</a>. Here's the main class after the modifications:</p>
 
     <p><pre><code class="language-scala">
-      import java.net.URI
-      import java.net.http.HttpResponse.BodyHandlers
-      import java.net.http.{HttpClient, HttpRequest}
+  import java.net.URI
+  import java.net.http.HttpResponse.BodyHandlers
+  import java.net.http.{HttpClient, HttpRequest}
 
-      object App {
-        def main(args: Array[String]): Unit = {
-          val uri = new URI("https://google.ca")
+  object App {
+    def main(args: Array[String]): Unit = {
+      val uri = new URI("https://google.ca")
 
-          val client = HttpClient.newHttpClient()
-          val request = HttpRequest.newBuilder(uri).build()
-          val response = client.send(request, BodyHandlers.ofString())
-          println(Console.YELLOW + response.body() + Console.RESET)
-        }
-      }
+      val client = HttpClient.newHttpClient()
+      val request = HttpRequest.newBuilder(uri).build()
+      val response = client.send(request, BodyHandlers.ofString())
+      println(Console.YELLOW + response.body() + Console.RESET)
+    }
+  }
     </code></pre></p>
 
     <p>Let's test our App:</p>
 
     <p><pre><code class="language-plaintext">
-      sbt:simple-scala-cli> run
-      [info] Compiling 1 Scala source to  ...
-      [info] running App 
-      &lt;HTML&gt;&lt;HEAD&gt;&lt;meta http-equiv="content-type" content="text/html;charset=utf-8"&gt;
-      &lt;TITLE&gt;301 Moved&lt;/TITLE&gt;&lt;/HEAD&gt;&lt;BODY&gt;
-      &lt;H1&gt;301 Moved&lt;/H1&gt;
-      The document has moved
-      &lt;A HREF="https://www.google.ca/"&gt;here&lt;/A&gt;.
-      &lt;/BODY&gt;&lt;/HTML&gt;
+  sbt:simple-scala-cli> run
+  [info] Compiling 1 Scala source to  ...
+  [info] running App 
+  &lt;HTML&gt;&lt;HEAD&gt;&lt;meta http-equiv="content-type" content="text/html;charset=utf-8"&gt;
+  &lt;TITLE&gt;301 Moved&lt;/TITLE&gt;&lt;/HEAD&gt;&lt;BODY&gt;
+  &lt;H1&gt;301 Moved&lt;/H1&gt;
+  The document has moved
+  &lt;A HREF="https://www.google.ca/"&gt;here&lt;/A&gt;.
+  &lt;/BODY&gt;&lt;/HTML&gt;
     </code></pre></p>
 
     <p>Okay, looks good to ship. Let's package it up:</p>
 
     <p><pre><code class="language-plaintext">
-      sbt:simple-scala-cli> stage
-      ...
-      [info] Running: jdeps --multi-release 13 -R /Users/parambirs/tmp/simple-scala-cli/
-      target/scala-2.13/classes /Users/parambirs/Library/Caches/Coursier/v1/https/
-      repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.1/scala-library-2.13.1.jar
-      ...
-      [info] Running: jlink --output /Users/parambirs/tmp/simple-scala-cli/target/jlink/
-      output --add-modules java.base,java.net.http
+  sbt:simple-scala-cli> stage
+  ...
+  [info] Running: jdeps --multi-release 13 -R /Users/parambirs/tmp/simple-scala-cli/
+  target/scala-2.13/classes /Users/parambirs/Library/Caches/Coursier/v1/https/
+  repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.1/scala-library-2.13.1.jar
+  ...
+  [info] Running: jlink --output /Users/parambirs/tmp/simple-scala-cli/target/jlink/
+  output --add-modules java.base,java.net.http
     </code></pre></p>
 
     <p>As you can see here, <code>jdeps</code> identified that we need both <code>java.base</code> and <code>java.net.http</code> modules at runtime and <code>jlink</code> added them to our runtime image.</p>
@@ -221,17 +221,17 @@
     <p>Seems like we're ready to ship our CLI to our clients. However, before we can do that, we need to make sure it works:</p>
 
     <p><pre><code class="language-plaintext">
-      ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli
-      Exception in thread "main" javax.net.ssl.SSLHandshakeException: Received fatal alert: handshake_failure
-        at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:568)
-        at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:119)
-        at App$.main(App.scala:11)
-        at App.main(App.scala)
-      Caused by: javax.net.ssl.SSLHandshakeException: Received fatal alert: handshake_failure
-        at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:131)
-        at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:117)
-        at .......
-        ......
+  ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli
+  Exception in thread "main" javax.net.ssl.SSLHandshakeException: Received fatal alert: handshake_failure
+    at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:568)
+    at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:119)
+    at App$.main(App.scala:11)
+    at App.main(App.scala)
+  Caused by: javax.net.ssl.SSLHandshakeException: Received fatal alert: handshake_failure
+    at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:131)
+    at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:117)
+    at .......
+    ......
     </code></pre></p>
 
     <p>
@@ -239,29 +239,29 @@
     </p>
 
     <p><pre><code class="language-scala">
-      jlinkModules += "jdk.crypto.ec"
+  jlinkModules += "jdk.crypto.ec"
     </code></pre></p>
 
     <p>Let's build and test our runtime image one more time:</p>
 
     <p><pre><code class="language-plaintext">
-      ~/t/simple-scala-cli [1]> sbt stage
-      ...
-      [info] Running: jdeps --multi-release 13 -R /Users/parambirs/tmp/simple-scala-cli/target/
-      scala-2.13/classes /Users/parambirs/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/
-      org/scala-lang/scala-library/2.13.1/scala-library-2.13.1.jar
-      [info] Running: jlink --output /Users/parambirs/tmp/simple-scala-cli/target/jlink/output 
-      --add-modules java.base,java.net.http,jdk.crypto.ec
+  ~/t/simple-scala-cli [1]> sbt stage
+  ...
+  [info] Running: jdeps --multi-release 13 -R /Users/parambirs/tmp/simple-scala-cli/target/
+  scala-2.13/classes /Users/parambirs/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/
+  org/scala-lang/scala-library/2.13.1/scala-library-2.13.1.jar
+  [info] Running: jlink --output /Users/parambirs/tmp/simple-scala-cli/target/jlink/output 
+  --add-modules java.base,java.net.http,jdk.crypto.ec
     </code></pre></p>
 
     <p><pre><code class="language-plaintext">
-      ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli
-      &lt;HTML&gt;&lt;HEAD&gt;&lt;meta http-equiv="content-type" content="text/html;charset=utf-8"&gt;
-      &lt;TITLE&gt;301 Moved&lt;/TITLE&gt;&lt;/HEAD&gt;&lt;BODY&gt;
-      &lt;H1&gt;301 Moved&lt;/H1&gt;
-      The document has moved
-      &lt;A HREF="https://www.google.ca/"&gt;here&lt;/A&gt;.
-      &lt;/BODY&gt;&lt;/HTML&gt;
+  ~/t/simple-scala-cli> ./target/universal/stage/bin/simple-scala-cli
+  &lt;HTML&gt;&lt;HEAD&gt;&lt;meta http-equiv="content-type" content="text/html;charset=utf-8"&gt;
+  &lt;TITLE&gt;301 Moved&lt;/TITLE&gt;&lt;/HEAD&gt;&lt;BODY&gt;
+  &lt;H1&gt;301 Moved&lt;/H1&gt;
+  The document has moved
+  &lt;A HREF="https://www.google.ca/"&gt;here&lt;/A&gt;.
+  &lt;/BODY&gt;&lt;/HTML&gt;
     </code></pre></p>
 
     <p>
