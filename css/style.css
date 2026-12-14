@@ -27,6 +27,7 @@ footer {
 a {
     color: rgb(112, 163, 234);
     text-decoration: none;
+    overflow-wrap: anywhere;
 }
 
 a:hover {
