@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>Failing fast in bash scripts — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>Failing fast in <code>bash</code> scripts</h1>
+    <p><span class="post-date">27<sup>th</sup> Jul, 2015</span></p>
+    
+    <p>
+      If you want your bash script to stop execution as soon as any of the commands returns a non-zero exit status, invoke bash with the <code>-e</code> option.
+    </p>
+
+    <p>
+      For example, the following script will continue to run, even though the sub-shell exited with the status 1.
+      <pre><code class="language-bash">
+  #!/bin/bash 
+  ( exit 1 ) # subshell that returns non-zero exit status
+  echo "This will be echoed"
+      </code></pre>
+    </p>
+
+    <p>
+      However, if the script invokes bash with the <code>-e</code> option, the script ends as soon as the subshell returns 1.
+      <pre><code class="language-bash">
+  #!/bin/bash -e
+  ( exit 1 ) # subshell that returns non-zero exit status
+  echo "This will not be echoed"
+      </code></pre>
+    </p>
+
+    <p>
+      Note: Although I’ve used the subshell as an example here, but the script will stop executing for any command failure e.g. <code>wget</code>, <code>curl</code>, etc.
+    </p>
+
+    <p>
+      Another way to enable bash scripts to stop execution on failure is by using the <code>set -e</code> option. This can be set at any point in the script.
+      <pre><code class="language-bash">
+  #!/bin/bash
+  ( exit 1 ) # subshell that returns non-zero exit status
+  echo "This will be echoed"
+  set -e # enable fail fast mode
+  ( exit 1 ) # script will not execute beyond this
+  echo "This will NOT be echoed"
+      </code></pre>
+    </p>
+
+    <p>
+      Lastly, the fail fast mode can be disabled by using <code>set +e</code> in the script.
+      <pre><code class="language-bash">
+  #!/bin/bash
+  ( exit 1 )
+  echo "This will be echoed"
+  set -e # enable fail fast mode
+  echo "Just echoing something"
+  set +e # disable fail fast mode
+  ( exit 1 )
+  echo "This will STILL be echoed"
+      </code></pre>
+    </p>
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>

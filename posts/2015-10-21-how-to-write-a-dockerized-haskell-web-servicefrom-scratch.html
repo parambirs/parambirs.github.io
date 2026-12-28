@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>How to write a Haskell web service (from scratch) — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>How to write a Haskell web service (from scratch)</h1>
+    <p><span class="post-date">21<sup>st</sup> Oct, 2015</span></p>
+    
+    <p><em>This is a hands-on guide to running a Haskell based web service on docker. No previous knowledge of haskell or docker is required. The complete source for this tutorial is <a href="https://codeberg.org/parambirs/hello-scotty/src/branch/with-json-types">available on Codeberg</a>.</em></p>
+
+    <p>
+      Over the last couple of weeks, I spent some of my free time trying to run a basic Haskell+Docker web service. As it is with every new language or platform, I had to set up and understand a lot of things to get my app up and running. I'm sharing my experience here, hoping that it will help others who might be inclined to get into the Haskell world.
+    </p>
+
+    <p>
+      We’ll go through the following 4 steps:
+      <ul>
+        <li>Set up the development environment</li>
+        <li>Build and package a simple app using Cabal</li>
+        <li>Run a basic Haskell web app using Scotty</li>
+        <li>Dockerize your scotty-webapp</li>
+      </ul>
+    </p>
+
+    <p>
+      As of this writing, I have less than 100 hours of Haskell development experience. Therefore, this is a pretty basic guide and focuses on the development tools rather than the language. It was possible for a newbie like me to build and run a basic Haskell web app using docker without much difficulty. Hopefully it'll encourage more people to experiment with Haskell for their side projects!
+    </p>
+
+    <h2>1. Set up the development environment</h2>
+
+    <p><em>You may skip this step if you already have <code>ghc</code> and <code>cabal</code> installed on your system.</em></p>
+
+    <h3>Install the Haskell Platform (GHC)</h3>
+
+    <p>
+      GHC is the Glasgow Haskell Compiler package which provides you the compiler (<code>ghc</code>) as well as a REPL (<code>ghci</code>). Cabal is Haskell’s package manager and works similar to NPM (NodeJS), SBT (Scala) and Maven (Java).
+
+      <pre><code class="language-plaintext">
+  % brew update
+  % brew install ghc cabal-install
+      </code></pre>
+    </p>
+
+    <h3>Haskell REPL</h3>
+
+    <p>
+      Next, we’ll start the Haskell REPL which is called <code>ghci</code> and get comfortable with a bit of Haskell syntax.
+
+      <pre><code class="language-plaintext">
+  % ghci
+      </code></pre>
+    </p>
+
+    <p>
+      Let’s define two simple functions that convert temperature values between celsius and fahrenheit:
+      <pre><code class="language-haskell">
+  Prelude> let f2c f = (f — 32) * 5 / 9
+  Prelude> let c2f c = (c * 9/5) + 32
+      </code></pre>      
+    </p>
+
+    <p>
+      Now, we can call these functions to get converted temperatures:
+      <pre><code class="language-haskell">
+  Prelude> f2c 800
+  426.6666666666667
+  Prelude> c2f 100
+  212.0
+  Prelude> c2f 37
+  98.6
+  Prelude> &lt;Ctrl+D&gt; -- exit
+      </code></pre> 
+    </p>
+
+    <h3>Run Haskell Scripts (<code>runhaskell</code>)</h3>
+
+    <p>We’ll move these function definitions to a haskell source file and define a <code>main</code> function that prints the converted temperature value.</p>
+
+    <p>
+      Copy the following code into a file named <code>c2f.hs</code>:
+      <pre><code class="language-haskell">
+  c2f c = (c * 9/5) + 32
+  main = do
+    print (c2f 37)
+      </code></pre>
+    </p>
+
+    <p>
+      <em>Note: We used <code>let</code> for defining functions inside <code>ghci</code>. When writing Haskell source files, you don’t require <code>let</code>.</em>
+    </p>
+
+    <p>
+      Run the script from the command line using <code>runhaskell</code>:
+      <pre><code class="language-plaintext">
+  % runhaskell c2f.hs
+  98.6
+      </code></pre>
+    </p>
+
+    <h3>Build an executable</h3>
+
+    <p>
+      <code>runhaskell</code> makes the development cycle easier when you are writing a Haskell application. But you can also create executable files using the <code>ghc</code> compiler. Let’s convert our script to a binary and then run it:
+      <pre><code class="language-plaintext">
+  % ghc c2f.hs
+  [1 of 1] Compiling Main ( c2f.hs, c2f.o )
+  Linking c2f …
+
+  % ls
+  c2f c2f.hi c2f.hs c2f.o
+
+  % ./c2f
+  98.6
+      </code></pre>
+    </p>
+
+    <h3>Load your source files into <code>ghci</code></h3>
+
+    <p>
+      You can load external source files into <code>ghci</code> by using the <code>:load</code> or <code>:l</code> command. Let’s start a <code>ghci</code> session and load our <code>Main.hs</code> file so that we can use the <code>c2f</code> function inside the REPL:
+      <pre><code class="language-plaintext">
+  % ghci
+  GHCi, version 7.10.2: http://www.haskell.org/ghc/ :? for help
+  
+  Prelude> :load c2f.hs
+  [1 of 1] Compiling c2f ( c2f.hs, interpreted )
+  Ok, modules loaded: c2f.
+  
+  *Main> c2f 37
+  98.6
+      </code></pre>
+    </p>
+
+    <p>
+      Now that our development environment is set up, we'll move on to building a simple app using Cabal which is Haskell's package manager.
+    </p>
+
+    <h2>2. Build and package a simple app using Cabal</h2>
+
+    <h3>Introducing Cabal</h3>
+
+    <p>
+      Cabal (Common Architecture for Building Applications and Libraries) is a system for building and packaging Haskell libraries and programs. Think of it as Haskell’s equivalent of Python’s <code>pip</code>, Node’s <code>npm</code> and Scala’s <code>sbt</code>.</p>
+
+    <p>
+      Before we get started, make sure that you have <code>cabal</code> installed and on the system path:
+      <pre><code class="language-plaintext">
+  % cabal --version
+  cabal-install version 1.22.6.0
+  using version 1.22.4.0 of the Cabal library
+      </code></pre>
+    </p>
+
+    <h3>Create a Cabal app</h3>
+    
+    <p>
+      Cabal makes it easy to build, package and test your application. It’s also straightforward to add dependencies on other libraries that cabal will fetch for you.
+    </p>
+
+    <p>
+      It is possible that different Haskell apps have dependencies on different versions of the same library. To prevent conflicts in your global Haskell environment, it’s a good idea to create a sandbox for your app. Cabal will then install the dependent libraries inside the sandbox.
+
+      <pre><code class="language-plaintext">
+  % mkdir cabal-example
+
+  % cd cabal-example
+  
+  % cabal sandbox init
+  Writing a default package environment file to
+  ~/tmp/haskell/eac-articles/cabal
+  example/cabal.sandbox.config
+  Creating a new sandbox at
+  ~/tmp/haskell/eac-articles/cabal-example/.cabal-sandbox
+      </code></pre>
+    </p>
+
+    <p>
+      Now, we can initialise our app. The easiest way to create a Cabal app is using the <code>cabal init</code> command. Follow the prompts and Cabal will generate the config file for you. Here’s an example interaction on my system:
+      <pre><code class="language-plaintext">
+  % cabal init
+  Package name? [default: cabal-example]
+  Package version? [default: 0.1.0.0]
+  Please choose a license:
+  * 1) (none)
+  2) GPL-2
+  3) GPL-3
+  4) LGPL-2.1
+  5) LGPL-3
+  6) AGPL-3
+  7) BSD2
+  8) BSD3
+  9) MIT
+  10) ISC
+  11) MPL-2.0
+  12) Apache-2.0
+  13) PublicDomain
+  14) AllRightsReserved
+  15) Other (specify)
+  Your choice? [default: (none)] 9
+  Author name? [default: P S]
+  Maintainer email? [default: user@domain.com]
+  Project homepage URL?
+  Project synopsis?
+  Project category:
+  * 1) (none)
+  2) Codec
+  3) Concurrency
+  4) Control
+  5) Data
+  6) Database
+  7) Development
+  8) Distribution
+  9) Game
+  10) Graphics
+  11) Language
+  12) Math
+  13) Network
+  14) Sound
+  15) System
+  16) Testing
+  17) Text
+  18) Web
+  19) Other (specify)
+  Your choice? [default: (none)]
+  What does the package build:
+  1) Library
+  2) Executable
+  Your choice? 2
+  What is the main module of the executable:
+  * 1) Main.hs (does not yet exist)
+  2) Main.lhs (does not yet exist)
+  3) Other (specify)
+  Your choice? [default: Main.hs (does not yet exist)] 1
+  What base language is the package written in:
+  * 1) Haskell2010
+  2) Haskell98
+  3) Other (specify)
+  Your choice? [default: Haskell2010] 1
+  Include documentation on what each field means (y/n)? [default: n] n
+  Source directory:
+  * 1) (none)
+  2) src
+  3) Other (specify)
+  Your choice? [default: (none)] 1
+  Guessing dependencies…
+  Generating LICENSE…
+  Generating Setup.hs…
+  Generating cabal-example.cabal…
+  Warning: no synopsis given. You should edit the .cabal file and add 
+  one.
+  You may want to edit the .cabal file and add a Description field.
+      </code></pre>
+    </p>
+
+    <p>
+      You will now have a <code>cabal-example.cabal</code> file in your source directory. Remember that we selected <code>Main.hs</code> as our main module during the <code>cabal init</code> process. Add a <code>Main.hs</code> file now to the root of your source folder with the following content:
+      <pre><code class="language-haskell">
+  c2f c = (c * 9/5) + 32
+  main = do
+    print (c2f 37)
+      </code></pre>
+    </p>
+
+    <h3>Running your Cabal app</h3>
+
+    <p>
+      To run your app, use the <code>cabal run</code> command:
+      <pre><code class="language-plaintext">
+  % cabal run
+  Package has never been configured. Configuring with default flags. If this fails, please run configure manually.
+  Resolving dependencies…
+  Configuring cabal-example-0.1.0.0…
+  Preprocessing executable ‘cabal-example’ for cabal-example-0.1.0.0…
+  [1 of 1] Compiling Main ( Main.hs, dist/build/cabal-example/cabal-example-tmp/Main.o )
+  Linking dist/build/cabal-example/cabal-example …
+  Running cabal-example…
+  98.6
+      </code></pre>
+    </p>
+
+    <h3>Other useful Cabal commands</h3>
+
+    <h4><code>cabal clean</code></h4>
+
+    <p>
+      Removes the generated artifacts (executables etc.)
+      <pre><code class="language-plaintext">
+  % cabal clean
+  cleaning…
+      </code></pre>
+    </p>
+
+    <h4><code>cabal build</code></h4>
+
+    <p>
+      Compiles and links your source code to generate the executable.
+      <pre><code class="language-plaintext">
+  % cabal build
+  Package has never been configured. Configuring with default flags. If this fails, please run configure manually.
+  Resolving dependencies…
+  Configuring cabal-example-0.1.0.0…
+  Building cabal-example-0.1.0.0…
+  Preprocessing executable ‘cabal-example’ for cabal-example-0.1.0.0…
+  [1 of 1] Compiling Main ( Main.hs, dist/build/cabal-example/cabal-example-tmp/Main.o )
+  Linking dist/build/cabal-example/cabal-example …
+      </code></pre>
+    </p>
+
+    <p>
+      Run the generated executable:
+      <pre><code class="language-plaintext">
+  % ./dist/build/cabal-example/cabal-example
+  98.6
+      </code></pre>
+    </p>
+    
+    <h4><code>cabal install</code></h4>
+
+    <p>
+      Installs the generated artifact into the Cabal sandbox. This is somewhat similar to <code>mvn install</code> in Java world.
+
+      <pre><code class="language-plaintext">
+  % cabal install
+  Resolving dependencies…
+  Notice: installing into a sandbox located at
+  ~/tmp/haskell/eac-articles/cabal-example/.cabal-sandbox
+  Configuring cabal-example-0.1.0.0…
+  Building cabal-example-0.1.0.0…
+  Installed cabal-example-0.1.0.0
+      </code></pre>
+    </p>
+
+    <h4><code>cabal repl</code></h4>
+
+    <p>
+      Starts a <code>ghci</code> session for your project (i.e. with your modules loaded). You can easily test your functions here.
+
+      <pre><code class="language-plaintext">
+  % cabal repl
+  Preprocessing executable ‘cabal-example’ for cabal-example-0.1.0.0…
+  GHCi, version 7.10.2: http://www.haskell.org/ghc/ :? for help
+  [1 of 1] Compiling Main ( Main.hs, interpreted )
+  Ok, modules loaded: Main.
+
+  *Main> c2f 37 -- call the c2f function defined in our Main.hs file
+  98.6
+  
+  *Main> main -- yes, this is the main function we defined in Main.hs
+  98.6
+  *Main>
+      </code></pre>
+    </p>
+
+    <h4><code>cabal update</code></h4>
+
+    <p>
+      Downloads the latest package list for Cabal. It’s useful to run <code>cabal update</code> before running <code>cabal init</code> or <code>cabal install</code> to make sure that Cabal has knowledge about the latest packages.
+
+      <pre><code class="language-plaintext">
+  % cabal update
+  Downloading the latest package list from hackage.haskell.org
+      </code></pre>
+    </p>
+
+    <h3>Next…</h3>
+
+    <p>We’ll write a simple web app using the Scotty web framework for Haskell.</p>
+  
+    <h2>3. Run a basic Haskell web app using Scotty</h2>
+
+    <h3>Introducing <a href="https://github.com/scotty-web/scotty">Scotty</a></h3>
+
+    <p>
+      There are many web frameworks available for Haskell — Yesod, Snap, Scotty, etc. I chose Scotty over others as it seemed easier to get started with.
+    </p>
+
+    <p>
+      We’ll write a simple web service that responds to various HTTP request types (GET, PUT, POST, DELETE). We’ll see how to get request headers, path parameters and form fields and how to respond with plain-text, html or JSON response.
+    </p>
+
+    <h3>Initialise Cabal</h3>
+
+    <p>
+      Let’s initialise a Cabal app for our web service. I’ve mostly chosen the default options. Two notable exceptions include:<br/>
+      license: 9) MIT<br/>
+      source directory: 2) server
+
+      <pre><code class="language-plaintext">
+  % mkdir scotty-webapp-example
+  
+  % cd scotty-webapp-example
+  
+  % cabal sandbox init
+  Writing a default package environment file to
+  ~/tmp/haskell/eac-articles/scotty-webapp-example/cabal.sandbox.config
+  Using an existing sandbox located at
+  ~/tmp/haskell/eac-articles/scotty-webapp-example/.cabal-sandbox
+  
+  % cabal init
+  Package name? [default: scotty-webapp-example]
+  Package version? [default: 0.1.0.0]
+  ...
+  ...
+      </code></pre>
+    </p>
+
+    <h3>Write the server code</h3>
+
+    <p>
+      Since we told Cabal earlier that our main module for the executable will be <code>Main.hs</code>, and that it will live inside the <code>server</code> folder, let’s add <code>server/Main.hs</code> file to our source.
+
+      <pre><code class="language-haskell">
+  {-# LANGUAGE OverloadedStrings #-}
+  import Web.Scotty
+  import Network.HTTP.Types
+   
+  main = scotty 3000 $ do
+    get "/" $ do                         -- handle GET request on "/" URL
+      text "This was a GET request!"     -- send 'text/plain' response
+    delete "/" $ do
+      html "This was a DELETE request!"  -- send 'text/html' response
+    post "/" $ do
+      text "This was a POST request!"
+    put "/" $ do
+      text "This was a PUT request!"
+      </code></pre>
+    </p>
+
+    <p>
+      As you can probably figure out, this code will start a server on port 3000 and:
+      <ul>
+        <li>For a <code>GET</code> request on the <code>/</code> path, the server will respond with an HTML response with the content "This was a GET request!"</li>
+        <li>For a <code>DELETE</code> request on the <code>/</code> path, the server will respond with a 'plain-text' response with the content "This was a DELETE request!"</li>
+      </ul>
+    </p>
+
+    <h3>Add dependencies</h3>
+
+    <p>Let’s add a dependency for <code>scotty</code> and <code>http-types</code> libraries in our cabal file.</p>
+
+    <p>
+      This is how the <code>build-depends</code> segment of the <code>scotty-webapp-example.cabal</code> files looks right now:
+      <pre><code class="language-haskell">
+  build-depends: base >=4.8 && <4.9
+      </code></pre>
+    </p>
+
+    <p>
+      Change it to:
+      <pre><code class="language-haskell">
+  build-depends: base >=4.8 && <4.9
+               , scotty
+               , http-types
+      </code></pre>
+    </p>
+
+    <p>
+      Next, run <code>cabal install</code> to add the dependencies into your sandbox followed by <code>cabal run</code> to run the server.
+      <pre><code class="language-plaintext">
+  % cabal install
+  Resolving dependencies…
+  Notice: installing into a sandbox located at
+  ~/tmp/haskell/eac-articles/scotty-webapp-example/.cabal-sandbox
+  Configuring ansi-terminal-0.6.2.3…
+  Configuring appar-0.1.4…
+  …
+  …
+
+  % cabal run
+  Package has never been configured. Configuring with default flags. If this fails, please run configure manually.
+  Resolving dependencies…
+  Configuring scotty-webapp-example-0.1.0.0…
+  Preprocessing executable ‘scotty-webapp-example’ for
+  scotty-webapp-example-0.1.0.0…
+  [1 of 1] Compiling Main ( server/Main.hs, dist/build/scotty-webapp-example/scotty-webapp-example-tmp/Main.o )
+  Linking dist/build/scotty-webapp-example/scotty-webapp-example …
+  Running scotty-webapp-example…
+  Setting phasers to stun… (port 3000) (ctrl-c to quit)
+      </code></pre>
+    </p>
+
+    <p>
+      The server will be running now on port 3000. Let’s verify that (using the excellent <a href="https://github.com/jkbrzt/httpie">httpie</a> tool:
+      <pre><code class="language-plaintext">
+  % http delete :3000
+  HTTP/1.1 200 OK
+  Content-Type: text/html; charset=utf-8
+  Date: Mon, 14 Sep 2015 05:44:57 GMT
+  Server: Warp/3.1.3
+  Transfer-Encoding: chunked
+  This was a DELETE request!
+      </code></pre>
+    </p>
+
+    <p>Great!</p>
+
+    <h3>Handling more complex requests</h3>
+
+    <p>
+      Let’s add a few more handlers to handle different kinds of requests. Add the following to <code>server/Main.hs</code>:
+      <pre><code class="language-haskell">
+  -- set a header:
+  post "/set-headers" $ do
+   status status302  -- Respond with HTTP 302 status code
+   setHeader "Location" "http://www.google.com.au"
+  -- named parameters:
+  get "/askfor/:word" $ do
+    w <- param "word"
+    html $ mconcat ["<h1>You asked for ", w, ", you got it!</h1>" ]
+  -- unnamed parameters from a query string or a form:
+  post "/submit" $ do  -- e.g. http://server.com/submit?name=somename
+   name <- param "name"
+   text name
+  -- match a route regardless of the method
+  matchAny "/all" $ do
+   text "matches all methods"
+  -- handler for when there is no matched route
+  -- (this should be the last handler because it matches all routes)
+  notFound $ do
+   text "there is no such route."
+      </code></pre>
+    </p>
+
+    <h3>Encode/Decode JSON</h3>
+
+    <p>
+      Most web services these days interact via JSON. Haskell provides a type safe way to encode/decode JSON strings using the <a href="https://github.com/haskell/aeson">Aeson</a> library.
+    </p>
+
+    <h4>Defining the model</h4>
+
+    <p>
+      Let’s create an <code>Article</code> data type that could represent a news article for example. An article consists of 3 fields: an Integer id, a Text title and a Text bodyText. By making Article an instance of <code>FromJSON</code> and <code>ToJSON</code> typeclasses, we can use Aeson library for converting between JSON strings and Article objects. Add the following code to the file <code>server/Article.hs</code>:
+      <pre><code class="language-haskell">
+  {-# LANGUAGE OverloadedStrings #-}
+  module Article where
+  import Data.Text.Lazy
+  import Data.Text.Lazy.Encoding
+  import Data.Aeson
+  import Control.Applicative
+   
+  -- Define the Article constructor
+  -- e.g. Article 12 "some title" "some body text"
+  data Article = Article Integer Text Text -- id title bodyText
+       deriving (Show)
+   
+   
+  -- Tell Aeson how to create an Article object from JSON string.
+  instance FromJSON Article where
+       parseJSON (Object v) = Article <$>
+                              v .:? "id" .!= 0 <*> -- the field "id" is optional
+                              v .:  "title"    <*>
+                              v .:  "bodyText"
+   
+   
+  -- Tell Aeson how to convert an Article object to a JSON string.
+  instance ToJSON Article where
+       toJSON (Article id title bodyText) =
+           object ["id" .= id,
+                   "title" .= title,
+                   "bodyText" .= bodyText]
+      </code></pre>
+    </p>
+
+    <p>
+      We’ll need to add a couple of routes to our Scotty router function to handle encoding and decoding Article types:
+      <pre><code class="language-haskell">
+  main = scotty 3000 $ do
+ 
+  -- get article (json)
+  get "/article" $ do
+    json $ Article 13 "caption" "content" -- Call Article constructor and encode the result as JSON
+ 
+  -- post article (json)
+  post "/article" $ do
+    article <- jsonData :: ActionM Article -- Decode body of the POST request as an Article object
+    json article                           -- Send the encoded object back as JSON
+      </code></pre>
+    </p>
+
+    <p>
+      We’ll also need to add a couple of dependencies to <code>scotty-webapp-example.cabal</code> file:
+      <pre><code class="language-haskell">
+  build-depends: base >=4.8 && <4.9
+               , scotty
+               , http-types
+               , text
+               , aeson
+      </code></pre>
+    </p>
+
+    <h4>Test JSON encoding/decoding</h4>
+
+    <p>
+      Let’s fire up Scotty and see if it can handle JSON properly.
+    </p>
+
+    <h5>GET /article</h5>
+
+    <pre><code class="language-plaintext">
+  % http get :3000/article
+  HTTP/1.1 200 OK
+  Content-Type: application/json; charset=utf-8
+  Date: Mon, 14 Sep 2015 06:51:17 GMT
+  Server: Warp/3.1.3
+  Transfer-Encoding: chunked
+  {
+    "bodyText": "content",
+    "id": 13,
+    "title": "caption"
+  }
+    </code></pre>
+
+    <h5>POST /article</h5>
+
+    <pre><code class="language-plaintext">
+  % http post :3000/article id:=23 title="new caption" bodyText="some content"
+  HTTP/1.1 200 OK
+  Content-Type: application/json; charset=utf-8
+  Date: Mon, 14 Sep 2015 06:56:57 GMT
+  Server: Warp/3.1.3
+  Transfer-Encoding: chunked
+  {
+    "bodyText": "some content",
+    "id": 23,
+    "title": "new caption"
+  }
+    </code></pre>
+
+    <h3>Next...</h3>
+
+    <p>We know how to build & run a basic web service in Haskell that can talk JSON. In the next section we'll dockerize it!</p>
+
+    <h2>4. Dockerize your scotty-webapp</h2>
+
+    <p>
+      This section assumes that you have Docker installed on your system. Please go to <a href="https://docs.docker.com/get-docker/">https://docs.docker.com/get-docker/</a> if you need to install Docker on your machine.
+    </p>
+
+    <h3>Write a Dockerfile</h3>
+
+    <p>
+      We'll base our Docker image on the official Haskell image. The image has GHC and Cabal available so we'll copy our source files and use <code>cabal install</code> to build our executable.
+      <pre><code class="language-plaintext">
+  FROM haskell:7.10
+   
+  RUN cabal update
+   
+   
+  # Add .cabal file
+  ADD ./scotty-webapp-example.cabal /opt/server/scotty-webapp-example.cabal
+   
+   
+  # Docker will cache this command as a layer, freeing us up to
+  # modify source code without re-installing dependencies
+  RUN cd /opt/server && cabal install --only-dependencies -j4
+   
+   
+  # Add and Install Application Code
+  ADD ./server /opt/server/server
+  ADD ./LICENSE /opt/server/LICENSE
+  RUN cd /opt/server && cabal install
+   
+   
+  # Add installed cabal executables to PATH
+  ENV PATH /root/.cabal/bin:$PATH
+   
+   
+  # Default Command for Container
+  WORKDIR /opt/server
+  CMD ["scotty-webapp-example"]
+      </code></pre>
+    </p>
+
+    <h3>Start Docker</h3>
+
+    <p>
+      I’m assuming you have Docker installed and set up correctly. On OSX, you need to run the following two commands to get it up and running:
+      <pre><code class="language-plaintext">
+  % boot2docker up
+  Waiting for VM and Docker daemon to start…
+  ……………..ooooooooo
+  Started.
+  Writing ~/.boot2docker/certs/boot2docker-vm/ca.pem
+  Writing ~/.boot2docker/certs/boot2docker-vm/cert.pem
+  Writing ~/.boot2docker/certs/boot2docker-vm/key.pem
+  To connect the Docker client to the Docker daemon, please set:
+    export DOCKER_HOST=tcp://192.168.59.103:2376
+    export DOCKER_CERT_PATH=~/.boot2docker/certs/boot2docker-vm
+    export DOCKER_TLS_VERIFY=1
+  Or run: `eval “$(boot2docker shellinit)”`% `eval “$(boot2docker shellinit)”`
+  Writing ~/.boot2docker/certs/boot2docker-vm/ca.pem
+  Writing ~/.boot2docker/certs/boot2docker-vm/cert.pem
+  Writing ~/.boot2docker/certs/boot2docker-vm/key.pem
+      </code></pre>
+    </p>
+
+    <h3>Build Docker Image</h3>
+
+    <pre><code class="language-plaintext">
+  % docker build -t scotty-webapp-docker .
+  Sending build context to Docker daemon 136.6 MB
+  Step 0 : FROM haskell:7.10
+  …
+  …
+  Step 9 : CMD scotty-webapp-example
+   — -> Running in 96b20daed3cc
+   — -> cc46fe7ce920
+  Removing intermediate container 96b20daed3cc
+  Successfully built cc46fe7ce920
+    </code></pre>
+
+    <h3>Run the Docker Image</h3>
+
+    <pre><code class="language-plaintext">
+  % docker run -i -t -p 3000:3000 scotty-webapp-docker
+  Setting phasers to stun… (port 3000) (ctrl-c to quit)
+    </code></pre>
+
+    <p>So, our web app is running inside the Docker container!</p>
+
+    <p>
+      Let’s test it now. On OSX, Docker runs inside a virtual machine. So, accessing localhost:3000 won’t work. Use the following command instead:
+      <pre><code class="language-plaintext">
+  % open http://$(boot2docker ip):3000
+      </code></pre>
+    </p>
+
+    <p>
+      We can also test our web app using the <a href="https://httpie.io/">httpie</a> client:
+      <pre><code class="language-plaintext">
+  % http $(boot2docker ip):3000
+  HTTP/1.1 200 OK
+  Content-Type: text/plain; charset=utf-8
+  Date: Mon, 14 Sep 2015 23:37:46 GMT
+  Server: Warp/3.1.3
+  Transfer-Encoding: chunkedThis was a GET request!% http $(boot2docker ip):3000/article
+  HTTP/1.1 200 OK
+  Content-Type: application/json; charset=utf-8
+  Date: Mon, 14 Sep 2015 23:38:27 GMT
+  Server: Warp/3.1.3
+  Transfer-Encoding: chunked{
+    “bodyText”: “content”,
+    “id”: 13,
+    “title”: “caption”
+  }
+      </code></pre>
+    </p>
+
+    <h3>Source</h3>
+
+    <p>
+      The complete source for the final application is <a href="https://codeberg.org/parambirs/hello-scotty/src/branch/with-json-types">available on Codeberg</a>.
+    </p>
+
+    <h2>Finally</h2>
+
+    <p>
+      I hope you found this tutorial useful. Please let me know if something didn’t work for you or if I missed documenting any step.
+    </p>
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>
