@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>Ant task for minifying JS/CSS files using YUI Compressor — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>Ant task for minifying JS/CSS files using YUI Compressor</h1>
+    <p><span class="post-date">7<sup>th</sup> Oct, 2013</span></p>
+
+    <p>
+      Recently, while working on a project, I had the need for minifying a set of Javascript and CSS files. Although the project was in HTML5 with no server side component, the build process was set up using <a href="https://ant.apache.org/">Apache Ant</a>.
+    </p>
+
+    <p>
+      I looked online for an ant library that could accomplish this and came across one that was almost exactly what I was looking for. It could minify JS files using <a href="http://yui.github.io/yuicompressor/">YUI Compressor</a> but lacked a couple of features I required. So, I went through the library’s source code and added the following features:
+      <ul>
+        <li>Minification option for CSS files</li>
+        <li>Option to delete original source files after minification</li>
+      </ul>
+    </p>
+
+    <p>
+      Since other people might want to use these additional features, I’ve made the modified library open source on Codeberg: <a href="https://codeberg.org/parambirs/ant-yui-compressor">https://codeberg.org/parambirs/ant-yui-compressor</a>.
+    </p>
+
+    <p>
+      The <a href="https://codeberg.org/parambirs/ant-yui-compressor/src/branch/main/README.md">README</a> file describes the available options and how to use them. There’s also <a href="https://codeberg.org/parambirs/ant-yui-compressor/src/branch/main/example">an example folder</a> with a working ant project for JS/CSS minification. My code is based on the <a href="https://code.google.com/p/yui-compressor-ant-task/">yui-compressor-ant-task project</a>.
+    </p>
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>
