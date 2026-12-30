@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>Writing and Running a Standalone App with Spark 1.0 and YARN 2.4.0 — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>Writing and Running a Standalone App with Spark 1.0 and YARN 2.4.0</h1>
+    <p><span class="post-date">20<sup>th</sup> May, 2014</span></p>
+    
+    <p>
+      This article is a step-by-step guide to help you write, build and run a standalone app on Spark 1.0 written in Scala. It assumes that you have a working installation of Spark 1.0. 
+    </p>
+
+    <h2>Install SBT</h2>
+
+    <p>
+      We’ll use Scala SBT (Simple Build Tool) for building our standalone app. To install SBT, follow these steps.
+    </p>
+    <p>
+      Note: Replace <code>parambirs:parambirs</code> with your <code>username:groupname</code> combination.
+      <pre><code class="language-plaintext">
+  $ cd ~/Downloads
+  $ wget http://dl.bintray.com/sbt/native-packages/sbt/0.13.2/sbt-0.13.2.tgz
+  $ tar zxvf sbt-0.13.2.tgz 
+  $ sudo mv sbt /usr/local
+  $ cd /usr/local
+  $ sudo chown -R parambirs:parambirs sbt
+  $ vim ~/.bashrc
+      </code></pre>
+    </p>
+
+    <p>
+      Add the following at the end of the file:
+      <pre><code class="language-bash">
+  export PATH=$PATH:/usr/local/sbt/bin
+      </code></pre>
+    </p>
+
+    <p>
+      Refresh bash environment to reflect sbt addition to path:
+      <pre><code class="language-plaintext">
+  $ source ~/.bashrc
+      </code></pre>
+    </p>
+
+    <p>
+      Download some sample data for our app and add it to hdfs:
+      <pre><code class="language-plaintext">
+  $ cd ~/Downloads
+  $ wget http://www.gutenberg.org/ebooks/1342.txt.utf-8
+  $ hadoop dfs -put 1342.txt.utf-8 ~/pride.txt
+  $ hadoop dfs -ls ~
+  -rw-r--r-- 1 parambirs supergroup 717569 2014-05-20 13:56 ~/pride.txt
+      </code></pre>
+    </p>
+
+    <h2>Write a simple app</h2>
+
+    <p>
+      <pre><code class="language-plaintext">
+  $ cd ~
+  $ mkdir -p SimpleApp/src/main/scala
+  $ cd SimpleApp
+  $ vim src/main/scala/SimpleApp.scala
+      </code></pre>
+    </p>
+
+    <p>
+      Add the following code to <code>SimpleApp.scala</code> file. The code loads the text of "Pride and Prejudice" book by Jane Austen and calculates the number of lines that contain the letter 'a' and 'b'. It then prints this data to the console.
+      <pre><code class="language-scala">
+  /*** SimpleApp.scala ***/
+  import org.apache.spark._
+
+  object SimpleApp {
+    def main(args: Array[String]) {
+      val logFile = "hdfs://localhost:9000/user/parambirs/pride.txt"
+      val conf = new SparkConf().setAppName("Simple App")
+      val sc = new SparkContext(conf)
+      val logData = sc.textFile(logFile, 2).cache()
+      val numAs = logData.filter(line => line.contains("a")).count()
+      val numBs = logData.filter(line => line.contains("b")).count()
+      println("Lines with a: %s, Lines with b: %s".format(numAs, numBs))
+    }
+  }
+      </code></pre>
+    </p>
+
+    <h3>Create sbt build file</h3>
+
+    <p>
+      <pre><code class="language-plaintext">
+  $ vim simple.sbt
+      </code></pre>
+    </p>
+
+    <p>
+      Add the following content to the build file:
+      <pre><code class="language-scala">
+  name := "Simple Project"
+
+  version := "1.0"
+
+  scalaVersion := "2.10.4"
+
+  libraryDependencies += "org.apache.spark" %% "spark-core" % "1.0.0-SNAPSHOT"
+
+  resolvers += "Akka Repository" at "http://repo.akka.io/releases/"
+
+  libraryDependencies += "org.apache.hadoop" % "hadoop-client" % "2.4.0"
+      </code></pre>
+    </p>
+
+    <p>
+      The final structure for the source folder should be like this:
+      <pre><code class="language-plaintext">
+  $ find .
+  ./build.sbt
+  ./src
+  ./src/main
+  ./src/main/scala
+  ./src/main/scala/SimpleApp.scala
+      </code></pre>
+    </p>
+
+    <h2>Building the App</h2>
+
+    <p>
+      Before we build our app, we need to publish spark-1.0 artifacts to local maven repository because our app has a dependency on it.
+      <pre><code class="language-plaintext">
+  $ cd /usr/local/spark
+  $ sbt/sbt publish-local
+      </code></pre>
+    </p>
+
+    <p>
+      Now we can build our app
+      <pre><code class="language-plaintext">
+  $ cd ~/SimpleApp
+  $ sbt package
+      </code></pre>
+    </p>
+
+    <h2>Running the app on YARN</h2>
+
+    <p>
+      We’ll use the yarn cluster mode (using <code>spark-submit</code>) to run our app. This sends our app as well as the spark assembly to the yarn cluster and the code is executed remotely.
+      <pre><code class="language-plaintext">
+  $ cd /usr/local/spark
+  $ SPARK_JAR=./assembly/target/scala-2.10/spark-assembly-1.0.0-SNAPSHOT-hadoop2.4.0.jar \
+  HADOOP_CONF_DIR=/usr/local/hadoop/etc/hadoop \
+  ./bin/spark-submit --master yarn --deploy-mode cluster \
+  --class SimpleApp --num-executors 3 --driver-memory 4g \
+  --executor-memory 2g --executor-cores 1 \
+  ~/SimpleApp/target/scala-2.10/simple-project_2.10-1.0.jar
+      </code></pre>
+    </p>
+
+    <h2>Checking the output</h2>
+
+    <p>
+      The output of the program is stored in yarn logs. On my machine, the application Id for this app was <code>application_1400566266818_0007</code> and therefore, the output could be read using the following command:
+      <pre><code class="language-plaintext">
+  $ cat /usr/local/hadoop/logs/userlogs/application_1400566266818_0007/container_1400566266818_0007_01_000001/stdout
+  Lines with a: 10559, Lines with b: 5874
+      </code></pre>
+    </p>
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>

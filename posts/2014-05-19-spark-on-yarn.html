@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>Running Spark 1.0 on Hadoop/YARN 2.4.0 — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>Running Spark 1.0 on Hadoop/YARN 2.4.0</h1>
+    <p><span class="post-date">19<sup>th</sup> May, 2014</span></p>
+    
+    <h2>Prerequisites</h2>
+
+    <p>
+      This article assumes that you’ve set up hadoop 2.4.0 and also cloned Spark git repository. 
+    </p>
+
+    <h2>Building Spark for Hadoop 2.4.0 and YARN</h2>
+
+    <p>
+      To enable YARN support and build against the correct hadoop libraries (for v2.4.0), set the <code>SPARK_YARN</code> and <code>SPARK_HADOOP_VERSION</code> variables while building the spark assembly:
+      <pre><code class="language-plaintext">
+  $ cd /usr/local/spark
+  $ SPARK_HADOOP_VERSION=2.4.0 SPARK_YARN=true sbt/sbt clean assembly
+      </code></pre>
+    </p>
+
+    <p>
+      Specifying the <code>clean</code> task is important as sbt sometimes mixes up jars from the default hadoop 1.0.4 version and the specified hadoop 2.4.0 version. Doing an explicit clean prevents this problem.
+    </p>
+
+    <p>
+      After this step, an assembly JAR for Spark with Hadoop 2.4.0 and YARN support will be created at the following location:
+      <pre><code class="language-plaintext">
+  ./assembly/target/scala-2.10/spark-assembly-1.0.0-SNAPSHOT-hadoop2.4.0.jar
+      </code></pre>
+    </p>
+
+    <h2>Running an example Spark program on YARN</h2>
+
+    <p>
+      <pre><code class="language-plaintext">
+  $ cd /usr/local/spark
+  $ SPARK_JAR=./assembly/target/scala-2.10/spark-assembly-1.0.0-SNAPSHOT-hadoop2.4.0.jar \
+  HADOOP_CONF_DIR=/usr/local/hadoop/etc/hadoop \
+  ./bin/spark-submit \
+  --master yarn \
+  --deploy-mode cluster \
+  --class org.apache.spark.examples.SparkPi \
+  --num-executors 3 \
+  --driver-memory 4g \
+  --executor-memory 2g \
+  --executor-cores 1 \
+  examples/target/scala-2.10/spark-examples-1.0.0-SNAPSHOT-hadoop2.4.0.jar
+      </code></pre>
+    </p>
+
+    <p>
+      This runs the application in yarn cluster mode. It starts a new yarn client program and the SparkPi code is then run as a child thread of the <code>ApplicationMaster</code>. Since the application is run on a remote machine, interactive applications can’t work this way (e.g. spark-shell). Refer to the next section for details on running such applications.
+    </p>
+
+    <p>
+      You can view cluster details on the YARN web interface (<a href="http://localhost:8088">http://localhost:8088</a>).
+    </p>
+
+    <p>
+      <img src="images/spark-all-applications.png" width="100%" />
+    </p>
+
+    <p>
+      The output of YARN apps isn’t printed on the console. To see the output of this app, we’ll have to go through the app’s logs. YARN logs generally go into the <code>$HADOOP_HOME/logs/userlogs/application_&lt;appID&gt;</code> folder. You can get the <code>appID</code> from the YARN web interface or YARN output printed on the console.
+      <pre><code class="language-plaintext">
+  $ cat /usr/local/hadoop/logs/userlogs/application_1400566266818_0001/container_1400566266818_0001_01_000001/stdout
+  ...
+  Pi is roughly 3.1429
+      </code></pre>
+    </p>
+
+    <p>
+      You can also see the logs from the web interface by navigating to YARN_App > history > logs
+    </p>
+
+    <h2>Running Spark Shell on YARN</h2>
+
+    <p>
+      With yarn-client mode, the application is launched locally (like in local mode). To run <code>spark-shell</code> in yarn-client mode, use the following command:
+      <pre><code class="language-plaintext">
+  $ SPARK_JAR=./assembly/target/scala-2.10/spark-assembly-1.0.0-SNAPSHOT-hadoop2.4.0.jar \
+  HADOOP_CONF_DIR=/usr/local/hadoop/etc/hadoop \
+  MASTER=yarn-client \
+  ./bin/spark-shell
+      </code></pre>
+    </p>
+
+    <p>You can see that this launches an application on YARN using the web interface</p>
+
+    <p>
+      <img src="images/spark-shell.png" width="100%" />
+    </p>
+
+    <p>
+      Let’s try out some commands in the spark-shell:
+      <pre><code class="language-plaintext">
+  scala> val textFile=sc.textFile("file:///usr/local/spark/README.md")
+  textFile: org.apache.spark.rdd.RDD[String] = MappedRDD[1] at textFile at <console>:12
+  scala> textFile.count
+  res0: Long = 126
+  scala> textFile.filter(_.contains("the")).count
+  res1: Long = 28
+  scala> exit
+      </code></pre>
+    </p>
+
+    <p>
+      When running in yarn-client mode, it’s important to start local file URIs with <code>file://</code>. This is because in this mode, spark assumes that files are present in HDFS (in the <code>/user/&lt;username&gt;</code>) directory. For example, try the following commands in the spark-shell:
+      <pre><code class="language-plaintext">
+  scala> val textFile=sc.textFile("README.md")
+  textFile: org.apache.spark.rdd.RDD[String] = MappedRDD[1] at textFile at <console>:12
+  scala> textFile.count
+  org.apache.hadoop.mapred.InvalidInputException: Input path does not exist: hdfs://localhost:9000/user/parambirs/README.md
+      </code></pre>
+    </p>
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>
