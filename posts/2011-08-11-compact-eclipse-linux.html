@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>A compact Eclipse IDE on Linux — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>A compact Eclipse IDE on Linux</h1>
+    <p><span class="post-date">11<sup>th</sup> Aug, 2011</span></p>
+
+    <p>
+      Eclipse on Linux seems to take up a lot more space than it does on Windows/Mac. To fix this, save the following text in file (<code>~/.gtkrc-2.0</code>) and restart Eclipse. It should have a much more compact look than before:
+      <pre><code class="language-clike">
+  style "gtkcompact" {
+    font_name="Sans 8"
+    GtkButton::default_border={0,0,0,0}
+    GtkButton::default_outside_border={0,0,0,0}
+    GtkButtonBox::child_min_width=0
+    GtkButtonBox::child_min_heigth=0
+    GtkButtonBox::child_internal_pad_x=0
+    GtkButtonBox::child_internal_pad_y=0
+    GtkMenu::vertical-padding=1
+    GtkMenuBar::internal_padding=0
+    GtkMenuItem::horizontal_padding=4
+    GtkToolbar::internal-padding=0
+    GtkToolbar::space-size=0
+    GtkOptionMenu::indicator_size=0
+    GtkOptionMenu::indicator_spacing=0
+    GtkPaned::handle_size=4
+    GtkRange::trough_border=0
+    GtkRange::stepper_spacing=0
+    GtkScale::value_spacing=0
+    GtkScrolledWindow::scrollbar_spacing=0
+    GtkExpander::expander_size=10
+    GtkExpander::expander_spacing=0
+    GtkTreeView::vertical-separator=0
+    GtkTreeView::horizontal-separator=0
+    GtkTreeView::expander-size=8
+    GtkTreeView::fixed-height-mode=TRUE
+    GtkWidget::focus_padding=0
+  }
+  class "GtkWidget" style "gtkcompact"
+
+  style "gtkcompactextra" {
+    xthickness=0
+    ythickness=0
+  }
+  class "GtkButton" style "gtkcompactextra"
+  class "GtkToolbar" style "gtkcompactextra"
+  class "GtkPaned" style "gtkcompactextra"
+      </code></pre>
+    </p>
+
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>
