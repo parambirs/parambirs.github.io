@@ -72,6 +72,10 @@ figcaption {
     text-align: center;
 }
 
+dt {
+    margin-top: 10px;
+}
+
 .profilepic {
     float: left;
     margin-right: 20px;

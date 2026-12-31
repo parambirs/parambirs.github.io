@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>Useful mxmlc command line options — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>Useful <code>mxmlc</code> command line options</h1>
+    <p><span class="post-date">10<sup>th</sup> Dec, 2009</span></p>
+
+    <dl>
+      <dt><code>-file-spec File1.mxml [File2.mxml ...]</code></dt>
+      <dd>Used to specify the file names which are to be compiled by the mxmlc compiler.</dd>
+
+      <dt><code>-output dir/out.swf</code></dt>
+      <dd>Use this option to specify the output directory and/or file name.</dd>
+
+      <dt><code>source-path dir1 [dir2 ...]</code></dt>
+      <dd>By default, the mxmlc compiler looks in the current directory only for the required files. If you are using some source files which are located in another directory or multiple directories, use this option to specify those locations.</dd>
+
+      <dt><code>-default-script-limits 150 10</code></dt>
+      <dd>The first parameter (e.g. 150) specifies the maximum level of recursion allowed. The second parameter defines the maximum script execution time (in seconds).</dd>
+
+      <dt><code>-incremental=true</code></dt>
+      <dd>By default, the <code>mxmlc</code> compiler does a clean build each time it is invoked. To use incremental builds, specify this option. In case of incremental builds, the compiler compiles only those files which have changed from the last build.</dd>
+
+      <dt><code>-load-config=config.xml</code></dt>
+      <dd>Instead of specifying the compiler options on the command line, you can put all the options in the <code>config.xml</code> file. By default, the <code>mxmlc</code> compiler reads the parameters from the <code>flex-config.xml</code> file in the <code>SDK/frameworks</code> directory. However, if you use this option, the <code>flex-config.xml</code> file is ignored altogether. Many of the options specified in that file are required for <code>mxmlc</code> to run. Hence, you’ll need to specify all the required options in your custom configuration file.</dd>
+
+      <dt><code>-load-config+=config.xml</code></dt>
+      <dd>Since specifying all the required values in the <code>config.xml</code> file is painful, use this option to load your configuration file in addition to the default <code>flex-config.xml</code> file. The values in your <code>config.xml</code> file override the default values in the <code>flex-config.xml</code> file. The remaining values are read from the <code>flex-config.xml</code> file.</dd>
+    </dl>
+
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>
