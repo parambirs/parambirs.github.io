@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>Using EqualsBuilder to create equals() method — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>Using <code>EqualsBuilder</code> to implement <code>equals()</code> method</h1>
+    <p><span class="post-date">13<sup>th</sup> Feb, 2010</span></p>
+    
+    <p>
+      While writing you own classes, you generally need to implement <code>equals()</code> and <code>hashCode()</code> methods. Also, you need to implement the methods such that objects which are equal must generate the same hashCode. The contract for <code>equals()</code> method (from the documentation for <code>Object</code> class) states that:
+    </p>
+
+    <p><em>
+      The equals method implements an equivalence relation on non-null object references:
+      <ul>
+        <li>
+          It is reflexive: for any non-null reference value <code>x</code>, <code>x.equals(x)</code> should return <code>true</code>.
+        </li>
+        <li>
+          It is symmetric: for any non-null reference values <code>x</code> and <code>y</code>, <code>x.equals(y)</code> should return <code>true</code> if and only if <code>y.equals(x)</code> returns <code>true</code>.
+        </li>
+        <li>
+          It is transitive: for any non-null reference values <code>x</code>, <code>y</code>, and <code>z</code>, if <code>x.equals(y)</code> returns <code>true</code> and <code>y.equals(z)</code> returns <code>true</code>, then <code>x.equals(z)</code> should return <code>true</code>.
+        </li>
+        <li>
+          It is consistent: for any non-null reference values <code>x</code> and <code>y</code>, multiple invocations of <code>x.equals(y)</code> consistently return <code>true</code> or consistently return <code>false</code>, provided no information used in equals comparisons on the objects is modified.
+        </li>
+        <li>
+          For any non-null reference value <code>x</code>, <code>x.equals(null)</code> should return <code>false</code>.
+        </li>
+      </ul>  
+    </em></p>
+
+    <p>
+      So, in your implementation, for all the relevant fields you need to do the following:
+      <ol>
+        <li>Check that the field is not <code>null</code></li>
+        <li>
+          Compare the fields in the two objects properly:
+          <ul>
+            <li>If field is of primitive type, use <code>==</code></li>
+            <li>If it is of some class type, use <code>equals()</code></li>
+            <li>If it is of array type, use <code>Arrays.equal()</code></li>
+          </ul>
+        </li>
+      </ol>
+    </p>
+
+    <p>
+      Writing all this is not hard, but it is tedious. The <code>EqualsBuilder</code> class from the <a href="https://commons.apache.org/proper/commons-lang/">Apache’s Commons Lang library</a> makes it quite easy to properly implement the <code>equals()</code> method in your class. Typical use is as follows:
+      <pre><code class="language-java">
+  public boolean equals(Object obj) {
+    if (obj == null) { return false; }
+    if (obj == this) { return true; }
+    if (obj.getClass() != getClass()) {
+     return false;
+    }
+    MyClass rhs = (MyClass) obj;
+    return new EqualsBuilder()
+                 .appendSuper(super.equals(obj))
+                 .append(field1, rhs.field1)
+                 .append(field2, rhs.field2)
+                 .append(field3, rhs.field3)
+                 .isEquals();
+  }
+      </code></pre>
+    </p>
+
+    <p>
+      We create an instance of the <code>EqualsBuilder</code> class and we supply it the pairs of fields that we want to compare (e.g. <code>field1</code> & <code>rhs.field1</code>). The <code>append()</code>/<code>appendSuper()</code> methods return an instance of <code>EqualsBuilder</code> itself, so calls to multiple append methods can be chained as shown above. Finally, we return the value from the <code>isEquals()</code> method of the last instance in the chain.
+    </p>
+
+    <p>
+      A complete example follows:
+      <pre><code class="language-java">
+  public class Account {
+    private long id;
+    private String firstName;
+    private String lastName;
+    private String emailAddress;
+    private Date creationDate;
+
+    public boolean equals(Object obj) {
+      if(this == obj) {
+        return true;
+      }
+      if(obj == null || this.getClass() != obj.getClass()) {
+        return false;
+      }
+    
+      Account account = (Account) obj;
+      return new EqualsBuilder().append(this.id, account.id)
+        .append(this.firstName, account.firstName)
+        .append(this.lastName, account.lastName)
+        .append(this.emailAddress, account.emailAddress)
+        .append(this.creationDate, account.creationDate)
+        .isEquals();
+    }
+  }
+      </code></pre>
+    </p>
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>

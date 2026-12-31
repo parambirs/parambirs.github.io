@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>Using ToStringBuilder to easily write toString() method — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>Using <code>ToStringBuilder</code> to easily write <code>toString()</code> method</h1>
+    <p><span class="post-date">22<sup>nd</sup> Feb, 2010</span></p>
+    
+    <p>
+      Another useful class in <a href="https://commons.apache.org/proper/commons-lang/">Apache’s Commons Lang library</a> is the <code>ToStringBuilder</code> class. I’ve already covered the <code><a href="2010-02-15-hashcodebuilder-implement-hashcode.html">HashCodeBuilder</a></code> and the <code><a href="2010-02-13-equalsbuilder-create-equals.html">EqualsBuilder</a></code> classes in previous posts. The <code>ToStringBuilder</code> class provides methods to easily write the <code>toString()</code> method in your class. The program below explains how to use it:
+      <pre><code class="language-java">
+  public class Account implements Comparable {
+    private long id;
+    private String firstName;
+    private String lastName;
+    private String emailAddress;
+    private Date creationDate;
+
+    public String toString() {
+      return new ToStringBuilder(this)
+          .append("id", this.id)
+          .append("firstName", this.firstName)
+          .append("lastName", this.lastName)
+          .append("emailAddress", this.emailAddress)
+          .append("creationDate", this.creationDate)
+          .toString();
+    }
+  }
+      </code></pre>
+    </p>
+
+    <p>
+      The output is of the form <code>Account@43d1[id=1, firstName=First, lastName=Last, emailAddress=test@email.com, creationDate=Mon Feb 22 10:54:29 UTC 2010]</code>.
+    </p>
+
+    <p>
+      First we create an object of the <code>ToStringBuilder</code> class (and pass the <code>this</code> reference to the constructor). Then we use the <code>append</code> method to add each field that we want to print in the <code>toString()</code> method. Append method takes two arguments: <code>fieldName</code> and <code>fieldValue</code>. e.g. <code>builder.append("name", this.name)</code>. If the value of the field <code>name</code> was <code>"Param"</code>, it will be printed as <code>name=Param</code>. The <code>append</code> method returns an instance of the <code>ToStringBuilder</code>, so the calls to multiple append methods can be chained (as in the example above).
+    </p>
+
+    <p>
+      Some other useful methods of the class are:
+      <ul>
+        <li>
+          <code>append(value)</code> – No field name is printed in this case, only the value is printed.
+        </li>
+        <li>
+          <code>append(name, value)</code> – The field will be printed in the form <code>name=value</code>.
+        </li>
+        <li>
+          <code>appendSuper(String s)</code> – Appends the <code>toString</code> from the super class.
+        </li>
+      </ul>
+    </p>
+
+    <p>
+      The class also takes care of printing arrays properly!
+    </p>
+
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>

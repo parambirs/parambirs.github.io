@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- prism syntax highlighting -->
+  <link href="../css/prism.css" rel="stylesheet" />
+  
+  <link rel="stylesheet" type="text/css" href="../css/style.css">
+
+  <title>Creating unmodifiable & synchronized collections — Param's Space</title>
+</head>
+<body>
+
+<header>
+    <nav>
+      <div class="left-links">
+        <a href="../index.html"><span class="site-title">Param's Space</span></a>
+      </div>
+      <div class="right-links">
+        <a href="../pages/about.html">About</a>
+      </div>
+    </nav>
+</header>
+
+<main>
+  <article>
+    <h1>Creating unmodifiable & synchronized collections</h1>
+    <p><span class="post-date">2<sup>nd</sup> Mar, 2010</span></p>
+
+    <p>
+      By default, the classes available in the Java Collections framework are read/write enabled & not thread safe. Sometimes the requirement is to have a read only i.e. unmodifiable collection. The <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/util/Collections.html"><code>Collections</code></a> class available in the <code>java.util</code> package provides utility methods to create such collections. Note: Do not confuse this class with the <code>Collection</code> interface which is the root interface of the collection hierarchy.
+    </p>
+
+    <p>
+      The objects returned by these methods are wrappers over the original collection object you supply to the method (<a href="https://en.wikipedia.org/wiki/Decorator_pattern">Decorator design pattern</a>).
+    </p>
+    
+    <p>
+      The <code>Collections</code> class has six <code>static</code> methods that return a read only collection object. These are:
+      <pre><code class="language-java">
+  static Collection unmodifiableCollection(Collection c)
+  static List unmodifiableList(List list)
+  static Map unmodifiableMap(Map m)
+  static Set unmodifiableSet(Set s)
+  static SortedMap unmodifiableSortedMap(SortedMap m)
+  static SortedSet unmodifiableSortedSet(SortedSet s)
+      </code></pre>
+    </p>
+
+    <p>
+      It is important that you don’t store the reference to the original object, otherwise you’ll still be able to access the original object and thus the collection will not be unmodifiable. Therefore, it is best to first populate the collection with the desired values and then replace the original reference with the read-only reference e.g.
+      <pre><code class="language-java">
+  List list = new Arraylist();
+  // ... populate the list
+  list = Collections.unmodifiableList(list);
+      </code></pre>
+    </p>
+
+    <p>
+      The classes available in the collections package are not thread safe by default. The designers of the Java collections hierarchy did this on purpose since synchronized collection classes are slower and you don’t require synchronization always. The <code>Collections</code> class has six utility static methods to wrap collection objects into synchronized ones. These methods are:
+      <pre><code class="language-java">
+  static Collection synchronizedCollection(Collection collection)
+  static List synchronizedList(List list)
+  static Map synchronizedMap(Map map)
+  static Set synchronizedSet(Set set)
+  static SortedMap synchronizedSortedMap(SortedMap map)
+  static SortedSet synchronizedSortedSet(SortedSet set)
+      </code></pre>
+    </p>
+
+    <p>
+      It is best to create a collection object and then wrap it in a synchronized one immediately. Also, you should not keep the reference to the original object otherwise you’ll be able to access it in a thread-unsafe manner. The best way to do this is to create a synchronized collection object as follows:
+      <pre><code class="language-java">
+  List list = Collections.synchronizedList(new ArrayList());
+      </code></pre>
+    </p>
+  </article>
+</main>
+
+<footer>
+  <hr/>
+  © Parambir Singh
+</footer>
+
+<!-- prism syntax highlighting -->
+<script src="../js/prism.js"></script>
+</body>
+</html>
