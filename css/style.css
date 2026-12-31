@@ -54,7 +54,7 @@ pre code {
 
 code {
     font-family: "IBM Plex Mono", monospace;
-    padding: 2px 4px;
+    padding: 0px 3px;
     background-color: rgb(89, 96, 106);
     border-radius: 5px;
 }
